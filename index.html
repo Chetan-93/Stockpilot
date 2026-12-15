@@ -2,38 +2,37 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a0a0a">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>StockPilot - Smart Stock Manager</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{font-family:'Plus Jakarta Sans',sans-serif; -webkit-tap-highlight-color:transparent}
-body{background:#0a0a0a;color:#fff; padding-bottom:80px}
-input,select{outline:none;background:#1a1a1a!important;color:white!important;border-color:#2a2a2a!important}
+*{font-family:'Plus Jakarta Sans',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#0a0a0a;color:#fff;padding-bottom:80px}
+input,select{outline:none;background:#1a1a1a!important;color:#fff!important;border-color:#2a2a2a!important}
 input::placeholder{color:#666}
 input:focus,select:focus{border-color:#ef4444!important;box-shadow:0 0 0 3px rgba(239,68,68,.25)}
-.tab-btn.active{background:#ef4444;color:white}
+.tab-btn.active{background:#ef4444;color:#fff}
+.vtab{padding:9px 18px;border-radius:99px;font-weight:700;font-size:.8rem;background:#1f1f1f;color:#d4d4d8}
+.vtab.active{background:#ef4444;color:#fff}
 .card{background:#151515;border:1px solid #262626}
 .sell-qty{width:60px!important;text-align:center;padding:8px 4px!important;border-radius:10px!important;font-weight:800}
-@media print{
-  body *{visibility:hidden}
-  #billArea, #billArea *{visibility:visible}
-  #billArea{position:absolute;left:0;top:0;width:100%;background:white;color:black;padding:20px;display:block!important}
-}
-@media(max-width:768px){ .hide-m{display:none} }
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1f1f1f;padding:10px 12px;border-radius:10px;font-size:.85rem}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#fff;color:#000;padding:10px 18px;border-radius:99px;font-weight:700;font-size:.8rem;opacity:0;pointer-events:none;transition:.3s;z-index:60}
+#toast.show{opacity:1;transform:translateX(-50%)}#toast.err{background:#ef4444;color:#fff}
+@media print{body *{visibility:hidden}#billArea,#billArea *{visibility:visible}#billArea{position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;padding:20px;display:block!important}}
+@media(max-width:768px){.hide-m{display:none}}
 </style>
 </head>
 <body>
+<div id="toast" role="status"></div>
 
 <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-[#0a0a0a]">
   <div class="bg-[#151515] border border-[#262626] w-full max-w-md rounded-[28px] p-8 shadow-2xl shadow-red-900/20">
     <div class="text-center mb-6">
       <div class="w-16 h-16 bg-red-600 rounded-2xl mx-auto flex items-center justify-center text-3xl shadow-lg shadow-red-600/40">📦</div>
-      <h1 class="text-3xl font-extrabold mt-4 text-white">Stock<span class="text-red-500">Pilot</span></h1>
+      <h1 class="text-3xl font-extrabold mt-4">Stock<span class="text-red-500">Pilot</span></h1>
       <p class="text-zinc-400 text-sm mt-1">Smart Stock Manager For Your Shop</p>
       <button onclick="installApp()" id="installBtn" class="hidden mt-3 bg-white text-black text-xs font-bold px-4 py-2 rounded-full">Install App</button>
     </div>
@@ -42,27 +41,27 @@ input:focus,select:focus{border-color:#ef4444!important;box-shadow:0 0 0 3px rgb
       <button onclick="switchTab('signup')" id="signupTab" class="tab-btn flex-1 py-2.5 rounded-full font-bold text-sm transition text-zinc-300">Sign Up</button>
     </div>
     <div id="loginForm">
-      <label class="text-xs font-bold text-zinc-400">EMAIL</label>
+      <label class="text-xs font-bold text-zinc-400" for="loginEmail">EMAIL</label>
       <input id="loginEmail" type="email" placeholder="your@email.com" class="w-full border-2 rounded-xl px-4 py-3 mt-1 mb-4">
-      <label class="text-xs font-bold text-zinc-400">PASSWORD</label>
+      <label class="text-xs font-bold text-zinc-400" for="loginPass">PASSWORD</label>
       <input id="loginPass" type="password" placeholder="••••••••" class="w-full border-2 rounded-xl px-4 py-3 mt-1 mb-5">
-      <button onclick="doLogin()" id="loginBtn" class="w-full bg-red-600 text-white py-3.5 rounded-xl font-bold">Login →</button>
+      <button onclick="doLogin()" class="w-full bg-red-600 text-white py-3.5 rounded-xl font-bold">Login →</button>
     </div>
     <div id="signupForm" class="hidden">
-      <label class="text-xs font-bold text-zinc-400">FULL NAME</label>
+      <label class="text-xs font-bold text-zinc-400" for="signupName">FULL NAME</label>
       <input id="signupName" type="text" placeholder="Your Name" class="w-full border-2 rounded-xl px-4 py-3 mt-1 mb-4">
-      <label class="text-xs font-bold text-zinc-400">EMAIL</label>
+      <label class="text-xs font-bold text-zinc-400" for="signupEmail">EMAIL</label>
       <input id="signupEmail" type="email" placeholder="your@email.com" class="w-full border-2 rounded-xl px-4 py-3 mt-1 mb-4">
-      <label class="text-xs font-bold text-zinc-400">PASSWORD</label>
+      <label class="text-xs font-bold text-zinc-400" for="signupPass">PASSWORD</label>
       <input id="signupPass" type="password" placeholder="Min 6 characters" class="w-full border-2 rounded-xl px-4 py-3 mt-1 mb-5">
-      <button onclick="doSignup()" id="signupBtn" class="w-full bg-red-600 text-white py-3.5 rounded-xl font-bold">Create Account →</button>
+      <button onclick="doSignup()" class="w-full bg-red-600 text-white py-3.5 rounded-xl font-bold">Create Account →</button>
     </div>
     <p id="authError" class="text-red-400 text-sm font-semibold text-center mt-4 hidden"></p>
   </div>
 </div>
 
 <div id="mainApp" class="hidden min-h-screen bg-[#0a0a0a]">
-  <div class="bg-[#111111] sticky top-0 z-20 border-b border-[#262626]">
+  <div class="bg-[#111] sticky top-0 z-20 border-b border-[#262626]">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <div class="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center text-xl">📦</div>
@@ -70,7 +69,7 @@ input:focus,select:focus{border-color:#ef4444!important;box-shadow:0 0 0 3px rgb
       </div>
       <div class="flex gap-2">
         <button onclick="printBill()" class="bg-white text-black px-3 py-2 rounded-lg text-xs font-extrabold">Print Bill</button>
-        <button onclick="exportCSV()" class="bg-[#1f1f1f] text-white px-3 py-2 rounded-lg text-xs font-bold hide-m">Export</button>
+        <button onclick="exportCSV('products')" class="bg-[#1f1f1f] px-3 py-2 rounded-lg text-xs font-bold hide-m">Export</button>
         <button onclick="doLogout()" class="bg-red-600/15 text-red-400 border border-red-600/30 px-3 py-2 rounded-lg text-xs font-bold">Logout</button>
       </div>
     </div>
@@ -86,85 +85,114 @@ input:focus,select:focus{border-color:#ef4444!important;box-shadow:0 0 0 3px rgb
       <div class="card p-4 rounded-2xl"><p class="text-[11px] font-bold text-zinc-400">OUT OF STOCK</p><h2 id="statOut" class="text-2xl font-extrabold text-red-500">0</h2></div>
     </div>
 
-    <div class="card rounded-2xl p-4 mb-5 flex flex-col md:flex-row gap-3 md:items-center">
-      <div class="flex-1"><p class="text-xs font-bold text-zinc-400 mb-1">SHOP NAME FOR BILL</p><input id="shopName" value="My Shop" class="w-full border-2 rounded-xl px-3 py-2.5 text-sm"></div>
-      <div class="flex gap-2">
-        <button onclick="printBill('last')" class="bg-[#262626] px-4 py-2.5 rounded-xl text-xs font-bold">Last Sale Bill</button>
-        <button onclick="printBill('all')" class="bg-red-600 px-4 py-2.5 rounded-xl text-xs font-bold">Full Day Bill</button>
+    <div class="flex gap-2 mb-5" role="tablist">
+      <button id="t-inv" class="vtab active" onclick="showTab('inv')">Inventory</button>
+      <button id="t-ins" class="vtab" onclick="showTab('ins')">Insights</button>
+      <button id="t-sal" class="vtab" onclick="showTab('sal')">Sales</button>
+    </div>
+
+    <section id="v-inv">
+      <div class="card rounded-2xl p-5 mb-5" id="addSection">
+        <h3 class="font-bold mb-4" id="formTitle">Add New Product</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <input id="pName" placeholder="Product Name *" class="border-2 rounded-xl px-3 py-2.5 text-sm">
+          <input id="pCategory" placeholder="Category" class="border-2 rounded-xl px-3 py-2.5 text-sm">
+          <input id="pPrice" type="number" min="0" placeholder="Sell Price ₹ *" class="border-2 rounded-xl px-3 py-2.5 text-sm">
+          <input id="pCost" type="number" min="0" placeholder="Cost Price ₹ (optional)" class="border-2 rounded-xl px-3 py-2.5 text-sm">
+          <input id="pQty" type="number" min="0" placeholder="Quantity *" class="border-2 rounded-xl px-3 py-2.5 text-sm">
+          <input id="pMin" type="number" min="0" placeholder="Min Stock (ex: 5)" class="border-2 rounded-xl px-3 py-2.5 text-sm">
+          <input id="pProfit" type="number" min="0" placeholder="Profit/pc if no cost" value="5" class="border-2 rounded-xl px-3 py-2.5 text-sm">
+          <input id="pLead" type="number" min="1" placeholder="Delivery days (7)" class="border-2 rounded-xl px-3 py-2.5 text-sm">
+          <input id="pSup" placeholder="Supplier name" class="border-2 rounded-xl px-3 py-2.5 text-sm col-span-1 md:col-span-2">
+          <input id="pPhone" type="tel" placeholder="Supplier phone (10 digits)" class="border-2 rounded-xl px-3 py-2.5 text-sm col-span-1 md:col-span-2">
+        </div>
+        <div class="mt-3 flex gap-2">
+          <button onclick="saveProduct()" id="saveBtn" class="bg-red-600 text-white px-6 py-3 rounded-xl font-bold text-sm">Add Product</button>
+          <button onclick="cancelEdit()" id="cancelBtn" class="hidden bg-[#262626] px-6 py-3 rounded-xl font-bold text-sm">Cancel</button>
+        </div>
       </div>
-    </div>
 
-    <div class="card rounded-2xl p-5 mb-5" id="addSection">
-      <h3 class="font-bold mb-4">Add New Product</h3>
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-        <input id="pName" placeholder="Product Name *" class="border-2 rounded-xl px-3 py-2.5 text-sm">
-        <input id="pCategory" placeholder="Category" class="border-2 rounded-xl px-3 py-2.5 text-sm">
-        <input id="pPrice" type="number" placeholder="Sell Price ₹ *" class="border-2 rounded-xl px-3 py-2.5 text-sm">
-        <input id="pQty" type="number" placeholder="Quantity *" class="border-2 rounded-xl px-3 py-2.5 text-sm">
-        <input id="pMin" type="number" placeholder="Min Stock (ex: 5)" class="border-2 rounded-xl px-3 py-2.5 text-sm">
-        <input id="pProfit" type="number" placeholder="Profit Per Piece ₹ (ex: 5)" value="5" class="border-2 rounded-xl px-3 py-2.5 text-sm !border-red-600/50">
+      <div class="flex gap-2 mb-4">
+        <input id="searchInput" oninput="renderProducts()" placeholder="Search product or supplier..." aria-label="Search" class="flex-1 border rounded-xl px-4 py-3 text-sm">
+        <select id="filterCat" onchange="renderProducts()" aria-label="Category" class="border rounded-xl px-3 py-3 text-sm"><option value="all">All Category</option></select>
       </div>
-      <button onclick="addProduct()" class="mt-3 w-full md:w-auto bg-red-600 text-white px-6 py-3 rounded-xl font-bold text-sm">Add Product</button>
-    </div>
 
-    <div class="flex gap-2 mb-4">
-      <input id="searchInput" oninput="renderProducts()" placeholder="Search product..." class="flex-1 border rounded-xl px-4 py-3 text-sm">
-      <select id="filterCat" onchange="renderProducts()" class="border rounded-xl px-3 py-3 text-sm"><option value="all">All Category</option></select>
-    </div>
-
-    <div class="card rounded-2xl overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm min-w-[850px]">
-          <thead class="bg-[#1f1f1f] text-left"><tr>
-            <th class="px-4 py-3 font-bold text-zinc-400">PRODUCT</th>
-            <th class="px-4 py-3 font-bold text-zinc-400">PRICE</th>
-            <th class="px-4 py-3 font-bold text-zinc-400">STOCK<br><span class="text-[10px] font-normal">+ / - se stock badhao</span></th>
-            <th class="px-4 py-3 font-bold text-zinc-400">PROFIT / PC</th>
-            <th class="px-4 py-3 font-bold text-zinc-400">STATUS</th>
-            <th class="px-4 py-3 font-bold text-zinc-400">SELL QTY</th>
-            <th class="px-4 py-3 font-bold text-zinc-400">SELL</th>
-            <th class="px-4 py-3 font-bold text-zinc-400">ACTION</th>
-          </tr></thead>
-          <tbody id="productList"></tbody>
-        </table>
+      <div class="card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm min-w-[850px]">
+            <thead class="bg-[#1f1f1f] text-left"><tr>
+              <th class="px-4 py-3 font-bold text-zinc-400">PRODUCT</th>
+              <th class="px-4 py-3 font-bold text-zinc-400">PRICE</th>
+              <th class="px-4 py-3 font-bold text-zinc-400">STOCK<br><span class="text-[10px] font-normal">+ / - to adjust</span></th>
+              <th class="px-4 py-3 font-bold text-zinc-400">PROFIT / PC</th>
+              <th class="px-4 py-3 font-bold text-zinc-400">STATUS</th>
+              <th class="px-4 py-3 font-bold text-zinc-400">SELL QTY</th>
+              <th class="px-4 py-3 font-bold text-zinc-400">SELL</th>
+              <th class="px-4 py-3 font-bold text-zinc-400">ACTION</th>
+            </tr></thead>
+            <tbody id="productList"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="p-10 text-center text-zinc-500"><div class="text-5xl mb-2">📦</div><p class="font-bold text-white">No products yet</p>
+          <button onclick="loadSample()" class="mt-3 bg-[#262626] text-white px-4 py-2 rounded-lg text-xs font-bold">Load sample data to try the app</button></div>
       </div>
-      <div id="emptyState" class="p-10 text-center text-zinc-500"><div class="text-5xl mb-2">📦</div><p class="font-bold text-white">No products yet</p></div>
-    </div>
+    </section>
 
-    <div class="card rounded-2xl p-5 mt-5">
-      <div class="flex justify-between items-center"><h3 class="font-bold">Today's Sales History <span class="text-[11px] bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded-full ml-1">Aaj ki only</span></h3><button onclick="clearHistory()" class="text-xs bg-[#262626] px-3 py-1.5 rounded-lg font-bold">Clear History</button></div>
-      <div id="sellHistory" class="mt-3 text-sm space-y-2"><p class="text-zinc-500">No sales yet today</p></div>
-    </div>
+    <section id="v-ins" class="hidden space-y-5">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="insKpis"></div>
+      <div class="card rounded-2xl p-5"><h3 class="font-bold">Reorder suggestions</h3><p class="text-xs text-zinc-500 mb-3">Based on the last 14 days of sales and your supplier delivery time.</p><div id="reorderList" class="space-y-2"></div></div>
+      <div class="grid md:grid-cols-2 gap-5">
+        <div class="card rounded-2xl p-5"><h3 class="font-bold">Dead stock</h3><p class="text-xs text-zinc-500 mb-3">In stock, but not sold for 30+ days. Try a discount or a bundle.</p><div id="deadList" class="space-y-2"></div></div>
+        <div class="card rounded-2xl p-5"><h3 class="font-bold">Top sellers</h3><p class="text-xs text-zinc-500 mb-3">Last 30 days, by units sold.</p><div id="topList" class="space-y-2"></div></div>
+      </div>
+      <div class="card rounded-2xl p-5"><h3 class="font-bold mb-3">Profit, last 7 days</h3><div id="dayBars" class="flex items-end gap-2 h-36"></div></div>
+    </section>
+
+    <section id="v-sal" class="hidden">
+      <div class="card rounded-2xl p-4 mb-5 flex flex-col md:flex-row gap-3 md:items-center">
+        <div class="flex-1"><p class="text-xs font-bold text-zinc-400 mb-1">SHOP NAME FOR BILL</p><input id="shopName" value="My Shop" class="w-full border-2 rounded-xl px-3 py-2.5 text-sm"></div>
+        <div class="flex flex-wrap gap-2">
+          <select id="period" onchange="renderSales()" aria-label="Period" class="border rounded-xl px-3 py-2.5 text-sm"><option value="0">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="all">All time</option></select>
+          <button onclick="printBill('last')" class="bg-[#262626] px-4 py-2.5 rounded-xl text-xs font-bold">Last Sale Bill</button>
+          <button onclick="printBill('all')" class="bg-red-600 px-4 py-2.5 rounded-xl text-xs font-bold">Today's Bill</button>
+          <button onclick="exportCSV('sales')" class="bg-[#262626] px-4 py-2.5 rounded-xl text-xs font-bold">Export Sales</button>
+        </div>
+      </div>
+      <div class="card rounded-2xl p-5">
+        <div class="flex justify-between items-center"><h3 class="font-bold">Sales history</h3><button onclick="clearToday()" class="text-xs bg-[#262626] px-3 py-1.5 rounded-lg font-bold">Clear today</button></div>
+        <p id="salesTotals" class="text-xs text-zinc-400 mt-1"></p>
+        <div id="sellHistory" class="mt-3 text-sm space-y-2"></div>
+      </div>
+    </section>
   </div>
 
-  <div class="fixed bottom-0 left-0 right-0 bg-[#111111] border-t border-[#262626] z-30 md:hidden">
+  <div class="fixed bottom-0 left-0 right-0 bg-[#111] border-t border-[#262626] z-30 md:hidden">
     <div class="grid grid-cols-3 text-center text-[11px] font-bold">
-      <button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="py-3 text-red-500">Home</button>
-      <button onclick="document.getElementById('addSection').scrollIntoView({behavior:'smooth'})" class="py-3 text-zinc-300">Add</button>
-      <button onclick="printBill('all')" class="py-3 text-zinc-300">Bill</button>
+      <button onclick="showTab('inv');window.scrollTo({top:0,behavior:'smooth'})" class="py-3 text-red-500">Home</button>
+      <button onclick="showTab('inv');document.getElementById('addSection').scrollIntoView({behavior:'smooth'})" class="py-3 text-zinc-300">Add</button>
+      <button onclick="showTab('ins')" class="py-3 text-zinc-300">Insights</button>
     </div>
   </div>
 </div>
 
-<div id="billArea" style="display:none; font-family:monospace;">
-  <div style="text-align:center; border-bottom:2px dashed #000; padding-bottom:10px;">
-    <h2 id="billShopName" style="margin:0; font-size:22px;">My Shop</h2>
-    <p style="margin:2px 0; font-size:12px;" id="billDate"></p>
-    <p style="margin:2px 0; font-size:12px;">Thank You For Shopping!</p>
+<div id="billArea" style="display:none;font-family:monospace;">
+  <div style="text-align:center;border-bottom:2px dashed #000;padding-bottom:10px;">
+    <h2 id="billShopName" style="margin:0;font-size:22px;">My Shop</h2>
+    <p style="margin:2px 0;font-size:12px;" id="billDate"></p>
+    <p style="margin:2px 0;font-size:12px;">Thank You For Shopping!</p>
   </div>
   <div id="billItems" style="padding:10px 0;"></div>
-  <div style="border-top:2px dashed #000; padding-top:10px; font-size:14px;">
-    <div style="display:flex; justify-content:space-between;"><span>Total Items Sold:</span><b id="billTotalQty">0</b></div>
-    <div style="display:flex; justify-content:space-between;"><span>Total Amount:</span><b id="billTotalAmt">₹0</b></div>
-    <div style="display:flex; justify-content:space-between; color:green;"><span>Total Profit:</span><b id="billTotalProfit">₹0</b></div>
+  <div style="border-top:2px dashed #000;padding-top:10px;font-size:14px;">
+    <div style="display:flex;justify-content:space-between;"><span>Total Items Sold:</span><b id="billTotalQty">0</b></div>
+    <div style="display:flex;justify-content:space-between;"><span>Total Amount:</span><b id="billTotalAmt">₹0</b></div>
   </div>
-  <p style="text-align:center; font-size:11px; margin-top:15px;">--- Powered by StockPilot ---</p>
+  <p style="text-align:center;font-size:11px;margin-top:15px;">--- Powered by StockPilot ---</p>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, query, where, onSnapshot, runTransaction, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCkGGARk3v3ICcgsy6EqsZ-ibhCuw3i9Pw",
@@ -175,152 +203,240 @@ const firebaseConfig = {
   appId: "1:208121919606:web:213fab4db4c30f0c850757",
   measurementId: "G-GGY28X66QS"
 };
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-let products = [];
-let currentUser = null;
-let sales = [];
-let deferredPrompt = null;
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const DAY = 864e5;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const ppc = p => Number(p.cost) > 0 ? Math.max(0, p.price - p.cost) : (Number(p.profit) || 5);
+const dayStart = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
+let products = [], sales = [], currentUser = null, editId = null, deferredPrompt = null, unsubs = [];
 
-window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferredPrompt=e; document.getElementById('installBtn').classList.remove('hidden'); });
-window.installApp = async ()=>{ if(deferredPrompt){ deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; } else { alert("Mobile me Browser Menu > Add to Home Screen pe click karo, App ban jayega!"); } };
+function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 2600); }
 
-window.switchTab = (t)=>{
-  document.getElementById('loginForm').classList.toggle('hidden', t!=='login');
-  document.getElementById('signupForm').classList.toggle('hidden', t!=='signup');
-  document.getElementById('loginTab').classList.toggle('active', t==='login');
-  document.getElementById('signupTab').classList.toggle('active', t==='signup');
-  document.getElementById('authError').classList.add('hidden');
-}
-function showError(msg){ const e=document.getElementById('authError'); e.textContent=msg; e.classList.remove('hidden'); }
-window.doSignup = async ()=>{
-  const name=document.getElementById('signupName').value.trim();
-  const email=document.getElementById('signupEmail').value.trim();
-  const pass=document.getElementById('signupPass').value;
-  if(!name||!email||!pass) return showError('Please fill all fields');
-  if(pass.length<6) return showError('Password must be at least 6 characters');
-  try{ const cred=await createUserWithEmailAndPassword(auth,email,pass); await updateProfile(cred.user,{displayName:name}); }
-  catch(err){ showError(err.message); }
-}
-window.doLogin = async ()=>{
-  const email=document.getElementById('loginEmail').value.trim();
-  const pass=document.getElementById('loginPass').value;
-  if(!email||!pass) return showError('Enter Email and Password');
-  try{ await signInWithEmailAndPassword(auth,email,pass); }catch(err){ showError('Login failed: '+err.message); }
-}
-window.doLogout = async ()=>{ await signOut(auth); }
-onAuthStateChanged(auth,(user)=>{
-  if(user){ currentUser=user; document.getElementById('authScreen').classList.add('hidden'); document.getElementById('mainApp').classList.remove('hidden'); document.getElementById('userNameDisplay').textContent='Hi, '+(user.displayName||user.email); loadProducts(); loadSales(); }
-  else{ currentUser=null; document.getElementById('authScreen').classList.remove('hidden'); document.getElementById('mainApp').classList.add('hidden'); }
-});
-function loadProducts(){
-  const q=query(collection(db,"products"), where("uid","==",currentUser.uid));
-  onSnapshot(q,(snap)=>{ products=[]; snap.forEach(d=>products.push({id:d.id,...d.data()})); renderProducts(); updateStats(); updateCategories(); });
-}
-function loadSales(){
-  const q=query(collection(db,"sales"), where("uid","==",currentUser.uid));
-  onSnapshot(q, async (snap)=>{
-    sales=[];
-    const todayStart = new Date();
-    todayStart.setHours(0,0,0,0);
-    const todayTime = todayStart.getTime();
-    for(let d of snap.docs){
-      const data = {id:d.id, ...d.data()};
-      if(!data.createdAt || data.createdAt < todayTime){
-        await deleteDoc(doc(db,"sales", d.id));
-      } else {
-        sales.push(data);
-      }
+/* ---------- analytics (pure function) ---------- */
+function analyze(products, sales, now) {
+  const key = n => String(n || '').trim().toLowerCase();
+  const last = {}, u14 = {}, u30 = {}, pr30 = {};
+  for (const s of sales) {
+    const k = key(s.name), t = s.createdAt || 0, q = s.qty || 1;
+    last[k] = Math.max(last[k] || 0, t);
+    if (t >= now - 14 * DAY) u14[k] = (u14[k] || 0) + q;
+    if (t >= now - 30 * DAY) { u30[k] = (u30[k] || 0) + q; pr30[k] = (pr30[k] || 0) + (Number(s.profit) || 0); }
+  }
+  const stocked = products.filter(p => p.qty > 0);
+  const dead = stocked.filter(p => (p.createdAt || 0) < now - 30 * DAY && (last[key(p.name)] || 0) < now - 30 * DAY);
+  const locked = dead.reduce((a, p) => a + (Number(p.cost) > 0 ? p.cost : p.price) * p.qty, 0);
+  const reorder = [];
+  for (const p of products) {
+    const d = (u14[key(p.name)] || 0) / 14, lead = Number(p.lead) || 7, left = d > 0 ? p.qty / d : Infinity;
+    if (p.qty <= p.min || left <= lead + 3) {
+      const need = d > 0 ? Math.ceil(d * (lead + 7)) - p.qty : p.min * 2 - p.qty;
+      reorder.push({ p, left, need: Math.max(1, need) });
     }
-    sales.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-    updateProfitUI();
-  });
+  }
+  reorder.sort((a, b) => (a.left === b.left ? 0 : a.left < b.left ? -1 : 1) || a.p.qty - b.p.qty);
+  const top = products.map(p => ({ p, units: u30[key(p.name)] || 0, profit: pr30[key(p.name)] || 0 }))
+    .filter(x => x.units > 0).sort((a, b) => b.units - a.units).slice(0, 5);
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now - i * DAY); d.setHours(0,0,0,0);
+    const a = d.getTime(), b = a + DAY;
+    days.push({ label: d.toLocaleDateString('en-IN', { weekday: 'short' }),
+      profit: sales.filter(s => s.createdAt >= a && s.createdAt < b).reduce((x, s) => x + (Number(s.profit) || 0), 0) });
+  }
+  return { dead, locked, deadPct: stocked.length ? Math.round(dead.length / stocked.length * 100) : 0, reorder, top, days };
 }
-window.addProduct = async ()=>{
-  const name=document.getElementById('pName').value.trim();
-  const cat=document.getElementById('pCategory').value.trim()||'General';
-  const price=parseFloat(document.getElementById('pPrice').value);
-  const qty=parseInt(document.getElementById('pQty').value);
-  const min=parseInt(document.getElementById('pMin').value)||5;
-  const profit=parseFloat(document.getElementById('pProfit').value)||5;
-  if(!name||isNaN(price)||isNaN(qty)) return alert('Enter Name, Price and Quantity');
-  await addDoc(collection(db,"products"),{name,category:cat,price,qty,min,profit,uid:currentUser.uid,createdAt:Date.now()});
-  document.getElementById('pName').value=''; document.getElementById('pCategory').value=''; document.getElementById('pPrice').value=''; document.getElementById('pQty').value=''; document.getElementById('pMin').value=''; document.getElementById('pProfit').value='5';
+
+/* ---------- auth ---------- */
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('installBtn').classList.remove('hidden'); });
+window.installApp = async () => { if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; } else alert('On mobile: Browser menu > Add to Home Screen.'); };
+window.switchTab = t => {
+  $('loginForm').classList.toggle('hidden', t !== 'login'); $('signupForm').classList.toggle('hidden', t !== 'signup');
+  $('loginTab').classList.toggle('active', t === 'login'); $('signupTab').classList.toggle('active', t === 'signup');
+  $('authError').classList.add('hidden');
+};
+const showError = m => { const e = $('authError'); e.textContent = m; e.classList.remove('hidden'); };
+window.doSignup = async () => {
+  const name = $('signupName').value.trim(), email = $('signupEmail').value.trim(), pass = $('signupPass').value;
+  if (!name || !email || !pass) return showError('Please fill all fields');
+  if (pass.length < 6) return showError('Password must be at least 6 characters');
+  try { const c = await createUserWithEmailAndPassword(auth, email, pass); await updateProfile(c.user, { displayName: name }); } catch (e) { showError(e.message); }
+};
+window.doLogin = async () => {
+  const email = $('loginEmail').value.trim(), pass = $('loginPass').value;
+  if (!email || !pass) return showError('Enter Email and Password');
+  try { await signInWithEmailAndPassword(auth, email, pass); } catch (e) { showError('Login failed: ' + e.message); }
+};
+window.doLogout = async () => { await signOut(auth); };
+['loginEmail','loginPass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); }));
+
+onAuthStateChanged(auth, user => {
+  unsubs.forEach(u => u()); unsubs = [];
+  if (user) {
+    currentUser = user;
+    $('authScreen').classList.add('hidden'); $('mainApp').classList.remove('hidden');
+    $('userNameDisplay').textContent = 'Hi, ' + (user.displayName || user.email);
+    unsubs.push(onSnapshot(query(collection(db, 'products'), where('uid', '==', user.uid)), snap => {
+      products = snap.docs.map(d => ({ id: d.id, ...d.data() })); refresh();
+    }, e => toast('Could not load products: ' + e.message, 1)));
+    unsubs.push(onSnapshot(query(collection(db, 'sales'), where('uid', '==', user.uid)), snap => {
+      sales = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); refresh();
+    }, e => toast('Could not load sales: ' + e.message, 1)));
+  } else {
+    currentUser = null; products = []; sales = [];
+    $('authScreen').classList.remove('hidden'); $('mainApp').classList.add('hidden');
+  }
+});
+
+/* ---------- products ---------- */
+const fields = ['pName','pCategory','pPrice','pCost','pQty','pMin','pLead','pSup','pPhone'];
+window.saveProduct = async () => {
+  const name = $('pName').value.trim(), price = parseFloat($('pPrice').value), qty = parseInt($('pQty').value);
+  if (!name || isNaN(price) || isNaN(qty) || price < 0 || qty < 0) return toast('Enter Name, Price and Quantity', 1);
+  const data = {
+    name, category: $('pCategory').value.trim() || 'General', price, cost: parseFloat($('pCost').value) || 0, qty,
+    min: parseInt($('pMin').value) || 5, profit: parseFloat($('pProfit').value) || 5, lead: parseInt($('pLead').value) || 7,
+    supplier: $('pSup').value.trim(), phone: $('pPhone').value.replace(/\D/g, '')
+  };
+  try {
+    if (editId) { await updateDoc(doc(db, 'products', editId), data); toast('Product updated'); }
+    else { await addDoc(collection(db, 'products'), { ...data, uid: currentUser.uid, createdAt: Date.now() }); toast('Product added'); }
+    cancelEdit();
+  } catch (e) { toast('Save failed: ' + e.message, 1); }
+};
+window.editProduct = id => {
+  const p = products.find(x => x.id === id); if (!p) return;
+  editId = id;
+  const v = { pName: p.name, pCategory: p.category, pPrice: p.price, pCost: p.cost || '', pQty: p.qty, pMin: p.min, pLead: p.lead || '', pSup: p.supplier || '', pPhone: p.phone || '', pProfit: p.profit || 5 };
+  for (const k in v) $(k).value = v[k];
+  $('formTitle').textContent = 'Edit Product'; $('saveBtn').textContent = 'Update Product'; $('cancelBtn').classList.remove('hidden');
+  $('addSection').scrollIntoView({ behavior: 'smooth' });
+};
+window.cancelEdit = () => {
+  editId = null; fields.forEach(f => $(f).value = ''); $('pProfit').value = '5';
+  $('formTitle').textContent = 'Add New Product'; $('saveBtn').textContent = 'Add Product'; $('cancelBtn').classList.add('hidden');
+};
+window.deleteProduct = async id => { if (!confirm('Delete this product?')) return; try { await deleteDoc(doc(db, 'products', id)); toast('Deleted'); } catch (e) { toast(e.message, 1); } };
+window.changeQty = async (id, delta) => {
+  const p = products.find(x => x.id === id); if (!p || p.qty + delta < 0) return;
+  try { await updateDoc(doc(db, 'products', id), { qty: increment(delta) }); } catch (e) { toast(e.message, 1); }
+};
+window.sellProduct = async id => {
+  const p = products.find(x => x.id === id); if (!p) return;
+  const inp = $('sq-' + id), n = Math.max(1, parseInt(inp && inp.value) || 1);
+  const ref = doc(db, 'products', id), sref = doc(collection(db, 'sales'));
+  try {
+    await runTransaction(db, async tx => {
+      const cur = (await tx.get(ref)).data().qty;
+      if (cur < n) throw new Error(cur === 0 ? 'Out of stock!' : 'Only ' + cur + ' in stock!');
+      tx.update(ref, { qty: cur - n });
+      tx.set(sref, { name: p.name, pid: id, price: p.price, qty: n, totalAmt: p.price * n, profit: ppc(p) * n,
+        uid: currentUser.uid, createdAt: Date.now(), time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) });
+    });
+    if (inp) inp.value = 1;
+    toast('Sold ' + n + ' x ' + p.name);
+  } catch (e) { toast(e.message, 1); }
+};
+
+/* ---------- rendering ---------- */
+const getStatus = p => p.qty === 0 ? { t: 'Out of Stock', c: 'bg-red-600/20 text-red-400' } : p.qty <= p.min ? { t: 'Low Stock', c: 'bg-amber-500/20 text-amber-400' } : { t: 'In Stock', c: 'bg-emerald-500/20 text-emerald-400' };
+window.renderProducts = () => {
+  const s = $('searchInput').value.toLowerCase(), cat = $('filterCat').value;
+  const list = products.filter(p => (p.name.toLowerCase().includes(s) || (p.supplier || '').toLowerCase().includes(s)) && (cat === 'all' || p.category === cat));
+  $('emptyState').style.display = products.length === 0 ? 'block' : 'none';
+  $('productList').innerHTML = list.map(p => { const st = getStatus(p); return `<tr class="border-t border-[#262626]">
+    <td class="px-4 py-3"><div class="font-bold">${esc(p.name)}</div><div class="text-[11px] text-zinc-500">${esc(p.category)}${p.supplier ? ' · ' + esc(p.supplier) : ''}</div></td>
+    <td class="px-4 py-3 font-bold">${inr(p.price)}</td>
+    <td class="px-4 py-3"><div class="flex items-center gap-2"><button onclick="changeQty('${p.id}',-1)" aria-label="Decrease stock" class="w-7 h-7 bg-[#262626] rounded-full font-bold text-sm">-</button><span class="font-bold w-8 text-center">${p.qty}</span><button onclick="changeQty('${p.id}',1)" aria-label="Increase stock" class="w-7 h-7 bg-[#262626] rounded-full font-bold text-sm">+</button></div></td>
+    <td class="px-4 py-3 text-emerald-400 font-bold">${inr(ppc(p))}</td>
+    <td class="px-4 py-3"><span class="${st.c} px-2 py-1 rounded-full text-[11px] font-bold">${st.t}</span></td>
+    <td class="px-4 py-3"><input id="sq-${p.id}" type="number" value="1" min="1" aria-label="Sell quantity" class="sell-qty border-2"></td>
+    <td class="px-4 py-3"><button onclick="sellProduct('${p.id}')" class="bg-blue-600 hover:bg-blue-500 px-5 py-2.5 rounded-lg text-xs font-extrabold">SELL</button></td>
+    <td class="px-4 py-3 pl-6 whitespace-nowrap"><button onclick="editProduct('${p.id}')" class="bg-[#262626] px-3 py-2.5 rounded-lg text-xs font-bold mr-1">Edit</button><button onclick="deleteProduct('${p.id}')" class="bg-red-600 hover:bg-red-500 px-3 py-2.5 rounded-lg text-xs font-bold">Delete</button></td></tr>`; }).join('');
+};
+function updateStats() {
+  const t = sales.filter(s => s.createdAt >= dayStart());
+  $('statTotal').textContent = products.length;
+  $('statValue').textContent = inr(products.reduce((a, p) => a + p.price * p.qty, 0));
+  $('statLow').textContent = products.filter(p => p.qty > 0 && p.qty <= p.min).length;
+  $('statOut').textContent = products.filter(p => p.qty === 0).length;
+  $('statProfit').textContent = inr(t.reduce((a, s) => a + (Number(s.profit) || 0), 0));
+  $('statSell').textContent = t.reduce((a, s) => a + (Number(s.qty) || 1), 0);
 }
-window.deleteProduct = async (id)=>{ if(!confirm('Delete this product?')) return; await deleteDoc(doc(db,"products",id)); }
-window.changeQty = async (id,delta)=>{ const p=products.find(x=>x.id===id); if(!p) return; const newQty=Math.max(0,p.qty+delta); await updateDoc(doc(db,"products",id),{qty:newQty}); }
-window.sellProduct = async (id)=>{
-  const p=products.find(x=>x.id===id);
-  if(!p) return;
-  const qtyInput = document.getElementById('sellQty-'+id);
-  let sellQty = qtyInput ? parseInt(qtyInput.value) || 1 : 1;
-  if(sellQty<=0) sellQty=1;
-  if(p.qty<=0) return alert('Out of stock!');
-  if(sellQty > p.qty) return alert('Only '+p.qty+' piece in stock!');
-  const profitPer = Number(p.profit) || 5;
-  const totalProfitForThis = profitPer * sellQty;
-  const totalAmt = p.price * sellQty;
-  try{
-    await updateDoc(doc(db,"products",id),{qty:p.qty - sellQty});
-    await addDoc(collection(db,"sales"),{name:p.name, price:p.price, profit:totalProfitForThis, qty:sellQty, totalAmt:totalAmt, uid:currentUser.uid, createdAt:Date.now(), time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
-    if(qtyInput) qtyInput.value=1;
-  }catch(e){ alert("Sell Failed: "+e.message); }
+function updateCategories() {
+  const cats = [...new Set(products.map(p => p.category))], sel = $('filterCat'), cur = sel.value;
+  sel.innerHTML = '<option value="all">All Category</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  sel.value = cats.includes(cur) ? cur : 'all';
 }
-function updateProfitUI(){
-  const totalProfit = sales.reduce((a,s)=>a+(Number(s.profit)||0),0);
-  const totalQtySold = sales.reduce((a,s)=>a+(Number(s.qty)||1),0);
-  document.getElementById('statProfit').textContent='₹'+totalProfit.toLocaleString('en-IN');
-  document.getElementById('statSell').textContent=totalQtySold;
-  const h=document.getElementById('sellHistory');
-  if(sales.length===0){ h.innerHTML='<p class="text-zinc-500">No sales yet today</p>'; return; }
-  h.innerHTML=sales.slice(0,50).map(s=>`<div class="flex justify-between bg-[#1f1f1f] px-3 py-2 rounded-lg"><span>${s.name} x ${s.qty||1} - ₹${s.totalAmt||s.price} Sold</span><span class="text-emerald-400 font-bold">+₹${s.profit} Profit • ${s.time||''}</span></div>`).join('');
-}
-window.clearHistory = async ()=>{ if(!confirm('Clear today history and profit?')) return; for(let s of sales){ await deleteDoc(doc(db,"sales",s.id)); } }
-window.printBill = (type='all')=>{
-  let list = sales;
-  if(type==='last' && sales.length>0) list=[sales[0]];
-  if(list.length===0) return alert('No sales to print!');
-  const shop = document.getElementById('shopName').value || 'My Shop';
-  document.getElementById('billShopName').textContent=shop;
-  document.getElementById('billDate').textContent=new Date().toLocaleString('en-IN');
-  let html='';
-  let totalAmt=0, totalProfit=0, totalQty=0;
-  list.forEach(s=>{
-    const q=s.qty||1; const amt=s.totalAmt|| (s.price*q);
-    totalAmt+=amt; totalProfit+=Number(s.profit)||0; totalQty+=q;
-    html+=`<div style="display:flex; justify-content:space-between; font-size:13px; padding:4px 0; border-bottom:1px dotted #ccc;"><span>${s.name} x ${q}</span><span>₹${amt}</span></div>`;
-  });
-  document.getElementById('billItems').innerHTML=html;
-  document.getElementById('billTotalQty').textContent=totalQty;
-  document.getElementById('billTotalAmt').textContent='₹'+totalAmt;
-  document.getElementById('billTotalProfit').textContent='₹'+totalProfit;
-  document.getElementById('billArea').style.display='block';
-  window.print();
-  setTimeout(()=>{ document.getElementById('billArea').style.display='none'; }, 1000);
-}
-function getStatus(p){ if(p.qty===0) return {text:'Out of Stock',cls:'bg-red-600/20 text-red-400'}; if(p.qty<=p.min) return {text:'Low Stock',cls:'bg-amber-500/20 text-amber-400'}; return {text:'In Stock',cls:'bg-emerald-500/20 text-emerald-400'}; }
-window.renderProducts = ()=>{
-  const search=document.getElementById('searchInput').value.toLowerCase();
-  const catF=document.getElementById('filterCat').value;
-  let filtered=products.filter(p=>p.name.toLowerCase().includes(search)&&(catF==='all'||p.category===catF));
-  const tbody=document.getElementById('productList');
-  document.getElementById('emptyState').style.display=filtered.length===0?'block':'none';
-  tbody.innerHTML=filtered.map(p=>{ const s=getStatus(p); return `<tr class="border-t border-[#262626]"><td class="px-4 py-3"><div class="font-bold text-white">${p.name}</div><div class="text-[11px] text-zinc-500">${p.category}</div></td><td class="px-4 py-3 font-bold">₹${p.price}</td><td class="px-4 py-3"><div class="flex items-center gap-2"><button onclick="changeQty('${p.id}',-1)" title="Stock Kam Karo" class="w-7 h-7 bg-[#262626] rounded-full font-bold text-sm">-</button><span class="font-bold w-8 text-center">${p.qty}</span><button onclick="changeQty('${p.id}',1)" title="Stock Badhao - Naya Maal Aaya" class="w-7 h-7 bg-[#262626] rounded-full font-bold text-sm">+</button></div></td><td class="px-4 py-3 text-emerald-400 font-bold">₹${p.profit||5}</td><td class="px-4 py-3"><span class="${s.cls} px-2 py-1 rounded-full text-[11px] font-bold">${s.text}</span></td><td class="px-4 py-3"><input id="sellQty-${p.id}" type="number" value="1" min="1" class="sell-qty border-2"></td><td class="px-4 py-3"><button onclick="sellProduct('${p.id}')" class="bg-blue-600 hover:bg-blue-500 px-5 py-2.5 rounded-lg text-xs font-extrabold shadow-lg shadow-blue-600/40">SELL</button></td><td class="px-4 py-3 pl-6"><button onclick="deleteProduct('${p.id}')" class="bg-red-600 hover:bg-red-500 px-4 py-2.5 rounded-lg text-xs font-bold shadow-lg shadow-red-600/30">Delete</button></td></tr>`; }).join('');
-}
-function updateStats(){
-  document.getElementById('statTotal').textContent=products.length;
-  let val=products.reduce((a,p)=>a+(p.price*p.qty),0);
-  document.getElementById('statValue').textContent='₹'+val.toLocaleString('en-IN');
-  document.getElementById('statLow').textContent=products.filter(p=>p.qty>0&&p.qty<=p.min).length;
-  document.getElementById('statOut').textContent=products.filter(p=>p.qty===0).length;
-}
-function updateCategories(){ const cats=[...new Set(products.map(p=>p.category))]; const sel=document.getElementById('filterCat'); const cur=sel.value; sel.innerHTML='<option value="all">All Category</option>'+cats.map(c=>`<option value="${c}">${c}</option>`).join(''); sel.value=cur; }
-window.exportCSV = ()=>{
-  if(products.length===0) return alert('No products found!');
-  let csv='Name,Category,Price,Qty,ProfitPerPiece,Value\n'; products.forEach(p=>csv+=`${p.name},${p.category},${p.price},${p.qty},${p.profit||5},${p.price*p.qty}\n`);
-  const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='stockpilot.csv'; a.click();
-}
+window.renderSales = () => {
+  const per = $('period').value, from = per === 'all' ? 0 : per === '0' ? dayStart() : Date.now() - Number(per) * DAY;
+  const list = sales.filter(s => s.createdAt >= from);
+  const amt = list.reduce((a, s) => a + (Number(s.totalAmt) || s.price || 0), 0), pr = list.reduce((a, s) => a + (Number(s.profit) || 0), 0);
+  $('salesTotals').textContent = list.length ? `${list.length} sales · ${inr(amt)} revenue · ${inr(pr)} profit` : '';
+  $('sellHistory').innerHTML = list.length ? list.slice(0, 100).map(s => `<div class="row"><span>${esc(s.name)} x ${s.qty || 1} - ${inr(s.totalAmt || s.price)}</span><span class="text-emerald-400 font-bold whitespace-nowrap">+${inr(s.profit)} · ${new Date(s.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} ${esc(s.time || '')}</span></div>`).join('') : '<p class="text-zinc-500">No sales in this period</p>';
+};
+window.renderInsights = () => {
+  const a = analyze(products, sales, Date.now());
+  $('insKpis').innerHTML = [['DEAD STOCK', a.deadPct + '%', 'text-red-500'], ['MONEY LOCKED', inr(a.locked), 'text-amber-400'], ['TO REORDER', a.reorder.length, 'text-white'], ['7-DAY PROFIT', inr(a.days.reduce((x, d) => x + d.profit, 0)), 'text-emerald-400']]
+    .map(k => `<div class="card p-4 rounded-2xl"><p class="text-[11px] font-bold text-zinc-400">${k[0]}</p><h2 class="text-2xl font-extrabold ${k[2]}">${k[1]}</h2></div>`).join('');
+  $('reorderList').innerHTML = a.reorder.length ? a.reorder.slice(0, 15).map(r => {
+    const ph = (r.p.phone || ''), num = ph.length === 10 ? '91' + ph : ph;
+    const msg = encodeURIComponent(`Hello, I need ${r.need} units of ${r.p.name}. Please confirm the price and delivery time.`);
+    const days = r.left === Infinity ? 'no recent sales' : '~' + Math.max(0, Math.floor(r.left)) + ' days left';
+    return `<div class="row"><span><b>${esc(r.p.name)}</b> <span class="text-zinc-400">· ${r.p.qty} left, ${days}</span><br><span class="text-emerald-400">Order ${r.need}</span>${r.p.supplier ? ' <span class="text-zinc-400">from ' + esc(r.p.supplier) + '</span>' : ''}</span>${num ? `<a target="_blank" rel="noopener" href="https://wa.me/${num}?text=${msg}" class="bg-emerald-600 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap">WhatsApp</a>` : ''}</div>`;
+  }).join('') : '<p class="text-zinc-500 text-sm">Nothing to reorder right now.</p>';
+  $('deadList').innerHTML = a.dead.length ? a.dead.slice(0, 8).map(p => `<div class="row"><span>${esc(p.name)} <span class="text-zinc-400">· ${p.qty} pcs</span></span><span class="text-amber-400 font-bold">${inr((Number(p.cost) > 0 ? p.cost : p.price) * p.qty)}</span></div>`).join('') : '<p class="text-zinc-500 text-sm">No dead stock found.</p>';
+  $('topList').innerHTML = a.top.length ? a.top.map((x, i) => `<div class="row"><span>${i + 1}. ${esc(x.p.name)}</span><span class="font-bold">${x.units} sold <span class="text-emerald-400">+${inr(x.profit)}</span></span></div>`).join('') : '<p class="text-zinc-500 text-sm">No sales in the last 30 days.</p>';
+  const mx = Math.max(1, ...a.days.map(d => d.profit));
+  $('dayBars').innerHTML = a.days.map(d => `<div class="flex-1 flex flex-col items-center justify-end h-full gap-1"><span class="text-[10px] text-zinc-400">${d.profit ? inr(d.profit) : ''}</span><div class="w-full bg-red-600 rounded-t-lg" style="height:${Math.max(3, d.profit / mx * 100)}%"></div><span class="text-[11px] text-zinc-500">${d.label}</span></div>`).join('');
+};
+function refresh() { renderProducts(); updateStats(); updateCategories(); renderSales(); renderInsights(); }
+window.showTab = t => { ['inv', 'ins', 'sal'].forEach(x => { $('v-' + x).classList.toggle('hidden', x !== t); $('t-' + x).classList.toggle('active', x === t); }); };
+
+/* ---------- bills, export, sample data ---------- */
+window.clearToday = async () => {
+  const t = sales.filter(s => s.createdAt >= dayStart()); if (!t.length) return toast('No sales today');
+  if (!confirm("Delete today's sales records? This changes profit and insights.")) return;
+  for (const s of t) await deleteDoc(doc(db, 'sales', s.id));
+};
+window.printBill = (type = 'all') => {
+  let list = sales.filter(s => s.createdAt >= dayStart());
+  if (type === 'last' && sales.length) list = [sales[0]];
+  if (!list.length) return toast('No sales to print!', 1);
+  $('billShopName').textContent = $('shopName').value || 'My Shop';
+  $('billDate').textContent = new Date().toLocaleString('en-IN');
+  let amt = 0, qty = 0;
+  $('billItems').innerHTML = list.map(s => { const q = s.qty || 1, a = s.totalAmt || s.price * q; amt += a; qty += q;
+    return `<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px dotted #ccc;"><span>${esc(s.name)} x ${q}</span><span>₹${a}</span></div>`; }).join('');
+  $('billTotalQty').textContent = qty; $('billTotalAmt').textContent = '₹' + amt;
+  $('billArea').style.display = 'block'; window.print();
+  setTimeout(() => $('billArea').style.display = 'none', 1000);
+};
+const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+window.exportCSV = what => {
+  const rows = what === 'sales'
+    ? [['Date', 'Time', 'Product', 'Qty', 'Amount', 'Profit'], ...sales.map(s => [new Date(s.createdAt).toLocaleDateString('en-IN'), s.time || '', s.name, s.qty || 1, s.totalAmt || s.price, s.profit])]
+    : [['Name', 'Category', 'Supplier', 'Price', 'Cost', 'Qty', 'Profit per piece', 'Value'], ...products.map(p => [p.name, p.category, p.supplier || '', p.price, p.cost || '', p.qty, ppc(p), p.price * p.qty])];
+  if (rows.length < 2) return toast('Nothing to export!', 1);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = 'stockpilot-' + what + '.csv'; a.click();
+};
+window.loadSample = async () => {
+  if (!confirm('Add 10 sample products and some sales history to your account? You can delete them later.')) return;
+  const items = [['Milk 500ml','Dairy',30,26,14,10,6,'Fresh Dairy',7],['Parle-G Biscuit','Snacks',10,8,40,15,9,'Sharma Traders',5],['Bread','Bakery',40,34,3,8,5,'City Bakery',2],
+    ['Maggi Noodles','Snacks',14,11,30,10,7,'Sharma Traders',5],['Cooking Oil 1L','Grocery',160,142,12,5,2,'Gupta Wholesale',7],['Basmati Rice 5kg','Grocery',520,470,9,4,1,'Gupta Wholesale',7],
+    ['Notebook A4','Stationery',45,36,25,10,0,'Print House',10],['Phone Charger','Electronics',250,170,8,3,0,'Tech Hub',10],['Hair Oil 200ml','Personal',120,96,10,4,0,'Beauty Supply',7],['Tea 250g','Grocery',110,92,16,6,3,'Gupta Wholesale',7]];
+  try {
+    await Promise.all(items.map(async it => {
+      const [name, category, price, cost, qty, min, rate, supplier, lead] = it;
+      await addDoc(collection(db, 'products'), { name, category, price, cost, qty, min, profit: price - cost, lead, supplier, phone: '', uid: currentUser.uid, createdAt: Date.now() - 45 * DAY });
+      for (let d = 1; d <= 20 && rate > 0; d += 2) await addDoc(collection(db, 'sales'), { name, price, qty: rate, totalAmt: price * rate, profit: (price - cost) * rate, uid: currentUser.uid, createdAt: Date.now() - d * DAY, time: '' });
+    }));
+    toast('Sample data added');
+  } catch (e) { toast('Failed: ' + e.message, 1); }
+};
 </script>
 </body>
 </html>
